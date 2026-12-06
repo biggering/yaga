@@ -10,6 +10,7 @@
   --border: #E7E0D6;
   --border-strong: #A8A29E;
   --accent: #C2410C;
+  --accent-fg: #FFFFFF;
   --accent-bg: #FFEDD5;
   --accent-text: #9A3412;
   --status-working-bg: #FFEDD5;
@@ -29,6 +30,7 @@ html.dark {
   --border: #38332E;
   --border-strong: #57534E;
   --accent: #FB923C;
+  --accent-fg: #1C1917;
   --accent-bg: #431A08;
   --accent-text: #FDBA74;
   --status-working-bg: #431A08;
@@ -62,4 +64,9 @@ html.dark {
 
 .font-mono-chord {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }

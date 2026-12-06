@@ -70,11 +70,11 @@ Each route updates `document.title` on mount (e.g., `yaga.xyz — Guitar Songboo
     - `"preview": "vite preview"`
     - `"test": "vitest run"`
   - `"dependencies"`: `"react": "^18.3.1"`, `"react-dom": "^18.3.1"`, `"react-router-dom": "^6.28.0"`
-  - `"devDependencies"`: `"@tailwindcss/vite": "^4.0.0"`, `"@types/react": "^18.3.12"`, `"@types/react-dom": "^18.3.5"`, `"@vitejs/plugin-react": "^4.3.4"`, `"jsdom": "^25.0.1"`, `"tailwindcss": "^4.0.0"`, `"typescript": "^5.6.3"`, `"vitest": "^2.1.8"`
+  - `"devDependencies"`: `"@tailwindcss/vite": "^4.0.0"`, `"@testing-library/react": "^16.1.0"`, `"@types/react": "^18.3.12"`, `"@types/react-dom": "^18.3.5"`, `"@vitejs/plugin-react": "^4.3.4"`, `"jsdom": "^25.0.1"`, `"tailwindcss": "^4.0.0"`, `"typescript": "^5.6.3"`, `"vitest": "^2.1.8"`
 - **Vite (`vite.config.ts`):**
   - `base: '/'` (mandatory for custom domain `yaga.xyz` so root-relative `/assets/*` and `/favicon.svg` load on nested `/songs/<slug>` routes; note that previewing on `*.github.io/yaga/` without custom domain active is unsupported when `base: '/'`).
   - `plugins: [react(), tailwindcss()]`
-  - `test: { environment: 'jsdom' }`
+  - `test: { environment: 'jsdom', globals: true }`
 - **TypeScript (`tsconfig.json`):**
   - `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`, `jsx: "react-jsx"`, `module: "ESNext"`, `moduleResolution: "bundler"`, `noEmit: true`, `types: ["vite/client"]`, `include: ["src"]`.
 - **Tailwind CSS v4 (`src/index.css`):**
@@ -251,7 +251,7 @@ tutorials:
    - If `notes.length > 0`, render a collapsible `Notes (N)` toggle (`min-h-[44px]`, `aria-expanded`, `aria-controls`), defaulting to **collapsed** (`aria-expanded="false"`) on initial load so chords start higher on mobile screens.
 4. **Chord & Lyric / Cue Sheet (`ChordLine.tsx`):**
    - Renders `## Section` headers, italic `> ` cues, and aligned chord/text lines.
-   - **360px Word-Boundary Wrapping:** Splits `segment.text` after its first word (`firstToken` paired with `chord`) and wraps each word in an `inline-flex flex-nowrap items-end` container inside an `inline-flex flex-wrap items-end` line so words never split mid-word across line wraps. Preserves spacing via `whitespace-pre` on bar-chart lines, adds `mr-2` horizontal breathing room when adjacent chords have empty text (`[Am7][Bm7]`), and renders `\u00A0` in the bottom row when a trailing chord has empty text so vertical baselines stay level.
+   - **360px Word-Boundary Wrapping:** Splits `segment.text` by word boundaries, binds chords to the following word rather than a leading space, keeps trailing bar `|` tokens attached, wraps words in `inline-flex flex-nowrap items-end` inside a `flex flex-wrap items-end` line, preserves spacing via `whitespace-pre` on bar lines, adds `mr-2` horizontal breathing room when adjacent chords have empty text (`[Am7][Bm7]`), and renders `\u00A0` in the bottom row when a trailing chord has empty text.
    - Tapping any inline `[Chord]` button opens `ChordSheetModal` (and pauses auto-scroll if active).
 5. **Favorite Tutorials Section:**
    - Omitted if `tutorials.length === 0`.
@@ -328,7 +328,7 @@ Keyed by `song.slug` (`<PracticeBar key={song.slug} ... />`) so state resets whe
 ```text
 ├── .github/workflows/deploy.yml       # Build, test & deploy dist/ to GitHub Pages
 ├── index.html                         # Zero-flash dark mode script + viewport-fit=cover + /favicon.svg
-├── package.json                       # React 18, Vite 6, Tailwind v4, React Router 6, Vitest 2
+├── package.json                       # React 18, Vite 5/6, Tailwind v4, React Router 6, Vitest 2 + Testing Library
 ├── public/
 │   ├── CNAME                          # "yaga.xyz"
 │   └── favicon.svg                    # Minimal terracotta notebook/pick SVG icon

@@ -67,22 +67,61 @@ describe('parseSongMarkdown', () => {
   });
 
   it('preserves escaped brackets inside chord lines', () => {
-    const raw = `---
+    const escapeSong = `---
 title: "Escape Test"
 artist: "Tester"
 status: "can-play"
 capo: 2
 tuning: "Standard (E A D G B E)"
+notes:
+  - "Trailing backslash\\\\"
 ---
 
+##   
 [C]Play \\[x2] cleanly
 `;
-    const song = parseSongMarkdown(raw, 'escape-test');
+    const song = parseSongMarkdown(escapeSong, 'escape-test');
     expect(song.chords).toEqual(['C']);
-    expect(song.body[0]).toEqual({
-      kind: 'line',
-      segments: [{ chord: 'C', text: 'Play [x2] cleanly' }],
-    });
+    expect(song.notes).toEqual(['Trailing backslash\\']);
+    expect(song.body).toEqual([
+      {
+        kind: 'line',
+        segments: [{ chord: 'C', text: 'Play [x2] cleanly' }],
+      },
+    ]);
+  });
+
+  it('rejects whitespace or hex strings for capo and bpm', () => {
+    expect(() =>
+      parseSongMarkdown(
+        `---
+title: "Bad Capo"
+artist: "A"
+status: "working-on"
+capo: " "
+tuning: "Standard"
+---
+[G]Hi
+`,
+        'bad-capo'
+      )
+    ).toThrow(/capo/i);
+
+    expect(() =>
+      parseSongMarkdown(
+        `---
+title: "Bad BPM"
+artist: "A"
+status: "working-on"
+capo: 0
+bpm: "0x40"
+tuning: "Standard"
+---
+[G]Hi
+`,
+        'bad-bpm'
+      )
+    ).toThrow(/bpm/i);
   });
 
   it('throws on missing required fields, unsafe URLs, or empty chords', () => {

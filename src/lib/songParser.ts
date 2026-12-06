@@ -90,9 +90,9 @@ function unquoteScalar(raw: string): string {
     if ((first === '"' && last === '"') || (first === "'" && last === "'")) {
       const inner = trimmed.slice(1, -1);
       if (first === '"') {
-        return inner.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+        return inner.replace(/\\(["\\])/g, '$1');
       }
-      return inner.replace(/\\'/g, "'").replace(/\\\\/g, '\\');
+      return inner.replace(/\\(['\\])/g, '$1');
     }
   }
   return trimmed;
@@ -200,8 +200,8 @@ function parseBodyLines(bodyLines: string[]): { body: SongBodyNode[]; chords: st
       const title = line.slice(3).trim();
       if (title) {
         body.push({ kind: 'section', title });
-        continue;
       }
+      continue;
     }
 
     if (line.startsWith('> ')) {
@@ -318,10 +318,11 @@ export function parseSongMarkdown(raw: string, slug: string): Song {
   if (scalars.capo === undefined || scalars.capo === '') {
     throw new Error(`Song "${slug}" is missing required field "capo".`);
   }
-  const capo = Number(scalars.capo);
-  if (!Number.isInteger(capo) || capo < 0) {
+  const capoRaw = scalars.capo.trim();
+  if (!/^\d+$/.test(capoRaw)) {
     throw new Error(`Song "${slug}" has invalid "capo" (${scalars.capo}). Expected integer >= 0.`);
   }
+  const capo = Number(capoRaw);
 
   const tuning = scalars.tuning?.trim();
   if (!tuning) {
@@ -330,11 +331,11 @@ export function parseSongMarkdown(raw: string, slug: string): Song {
 
   let bpm: number | undefined;
   if (scalars.bpm !== undefined && scalars.bpm !== '') {
-    const parsedBpm = Number(scalars.bpm);
-    if (!Number.isInteger(parsedBpm) || parsedBpm <= 0) {
+    const bpmRaw = scalars.bpm.trim();
+    if (!/^[1-9]\d*$/.test(bpmRaw)) {
       throw new Error(`Song "${slug}" has invalid "bpm" (${scalars.bpm}). Expected positive integer.`);
     }
-    bpm = parsedBpm;
+    bpm = Number(bpmRaw);
   }
 
   const strumming = scalars.strumming?.trim() || undefined;

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { Header } from './components/Header';
 import { ROUTES } from './lib/routes';
 import { getStoredTheme, toggleTheme, type ThemeMode } from './lib/theme';
@@ -10,6 +10,11 @@ import { SongDetailPage } from './pages/SongDetailPage';
 
 export function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => getStoredTheme());
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   const handleToggleTheme = () => {
     setTheme((prev) => toggleTheme(prev));

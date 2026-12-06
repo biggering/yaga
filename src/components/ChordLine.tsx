@@ -28,16 +28,24 @@ function tokenizeSegments(segments: ChordSegment[]): AtomicPiece[] {
       continue;
     }
 
-    const parts = segment.text.split(/(\s+)/);
+    const parts = segment.text.split(/(\s+)/).filter((p) => p !== '');
+    const hasWordAfterLeadingSpace =
+      parts.length > 1 && /^\s+$/.test(parts[0]) && !/^\s+$/.test(parts[1]);
+
     let chordPlaced = false;
 
-    for (const part of parts) {
-      if (part === '') continue;
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
       const isSpace = /^\s+$/.test(part);
-      const chordForPart = !chordPlaced ? segment.chord : undefined;
-      if (chordForPart) {
-        chordPlaced = true;
+
+      let chordForPart: string | undefined;
+      if (!chordPlaced && segment.chord) {
+        if (!(i === 0 && hasWordAfterLeadingSpace)) {
+          chordForPart = segment.chord;
+          chordPlaced = true;
+        }
       }
+
       pieces.push({
         chord: chordForPart,
         text: part,
@@ -65,17 +73,25 @@ export function ChordLine({ segments, onSelectChord }: ChordLineProps) {
 
   const pieces = tokenizeSegments(segments);
 
-  // Group non-space non-empty-chord pieces together so mid-word chords never split a word across lines
+  // Group non-space non-empty-chord pieces together so mid-word chords never split words,
+  // and keep trailing '|' attached to the preceding bar unit so pipes don't orphan.
   const groups: AtomicPiece[][] = [];
   let currentWord: AtomicPiece[] = [];
 
-  for (const piece of pieces) {
+  for (let i = 0; i < pieces.length; i++) {
+    const piece = pieces[i];
     if (piece.isSpace || piece.isEmptyChordOnly) {
       if (currentWord.length > 0) {
         groups.push(currentWord);
         currentWord = [];
       }
-      groups.push([piece]);
+      const next = pieces[i + 1];
+      if (piece.isSpace && next && !next.chord && next.text === '|' && groups.length > 0) {
+        groups[groups.length - 1].push(piece, next);
+        i++;
+      } else {
+        groups.push([piece]);
+      }
     } else {
       currentWord.push(piece);
     }
@@ -105,13 +121,13 @@ export function ChordLine({ segments, onSelectChord }: ChordLineProps) {
                   <button
                     type="button"
                     onClick={() => onSelectChord(piece.chord!)}
-                    className="font-mono-chord min-h-[28px] px-1.5 mb-0.5 rounded bg-[var(--accent-bg)] text-[var(--accent-text)] text-xs sm:text-sm font-bold leading-none inline-flex items-center cursor-pointer hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)]"
+                    className="font-mono-chord min-h-[28px] px-1.5 mb-0.5 rounded bg-[var(--accent-bg)] text-[var(--accent-text)] text-sm font-bold leading-none inline-flex items-center cursor-pointer hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)]"
                   >
                     {piece.chord}
                   </button>
                 ) : (
                   <span
-                    className="min-h-[28px] mb-0.5 text-xs select-none"
+                    className="min-h-[28px] mb-0.5 text-sm select-none"
                     aria-hidden="true"
                   >
                     {'\u00A0'}

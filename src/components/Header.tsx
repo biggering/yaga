@@ -9,7 +9,8 @@ interface HeaderProps {
 
 export function Header({ theme, onToggleTheme }: HeaderProps) {
   const { pathname } = useLocation();
-  const isSongsActive = pathname === '/' || pathname.startsWith('/songs');
+  const isSongsActive =
+    pathname === '/' || pathname === '/songs' || pathname.startsWith('/songs/');
   const isAboutActive = pathname === '/about' || pathname === '/about/';
   const isDark = theme === 'dark';
 

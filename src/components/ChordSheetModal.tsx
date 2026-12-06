@@ -12,6 +12,8 @@ export function ChordSheetModal({ chordName, onClose }: ChordSheetModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     setVoicingIndex(0);
@@ -33,7 +35,7 @@ export function ChordSheetModal({ chordName, onClose }: ChordSheetModalProps) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -45,6 +47,12 @@ export function ChordSheetModal({ chordName, onClose }: ChordSheetModalProps) {
 
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
+
+        if (!dialogRef.current.contains(document.activeElement)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+          return;
+        }
 
         if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
@@ -64,7 +72,7 @@ export function ChordSheetModal({ chordName, onClose }: ChordSheetModalProps) {
       document.body.style.overflow = prevOverflow;
       previousFocusRef.current?.focus();
     };
-  }, [chordName, onClose]);
+  }, [chordName]);
 
   if (!chordName) return null;
 
@@ -85,7 +93,7 @@ export function ChordSheetModal({ chordName, onClose }: ChordSheetModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="chord-sheet-title"
-        className="w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-5 shadow-xl space-y-4"
+        className="w-full sm:max-w-sm max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-5 shadow-xl space-y-4"
         style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
       >
         <div className="flex items-center justify-between gap-3">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SongCard } from '../components/SongCard';
 import type { SongStatus } from '../lib/songParser';
 import { ALL_SONGS } from '../lib/songs';
@@ -8,6 +8,7 @@ type FilterValue = 'all' | SongStatus;
 export function SongbookPage() {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<FilterValue>('all');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     document.title = 'yaga.xyz — Guitar Songbook';
@@ -61,6 +62,7 @@ export function SongbookPage() {
       <section className="space-y-3" aria-label="Filter songs">
         <div className="relative flex items-center">
           <input
+            ref={searchInputRef}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -71,7 +73,10 @@ export function SongbookPage() {
           {query !== '' && (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => {
+                setQuery('');
+                searchInputRef.current?.focus();
+              }}
               aria-label="Clear search"
               className="absolute right-1 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-lg font-bold text-[var(--muted)] hover:text-[var(--text)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >

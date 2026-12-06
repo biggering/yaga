@@ -37,6 +37,7 @@ export function PracticeBar({ modalOpen }: PracticeBarProps) {
   const desiredAwakeRef = useRef(false);
   const mountedRef = useRef(true);
   const sentinelRef = useRef<WakeLockSentinelLike | null>(null);
+  const requestIdRef = useRef(0);
 
   const isAtBottom = useCallback(() => {
     return (
@@ -103,11 +104,16 @@ export function PracticeBar({ modalOpen }: PracticeBarProps) {
     if (!scrolling) return;
 
     const handleUserScrollIntent = (event: Event) => {
-      const target = event.target as Element | null;
+      const targetEl =
+        event.target instanceof Element
+          ? event.target
+          : event.target instanceof Node
+            ? event.target.parentElement
+            : null;
       if (
-        target &&
-        (barRef.current?.contains(target) ||
-          target.closest('button, a, input, select, [role="dialog"], [data-practice-bar]'))
+        targetEl &&
+        (barRef.current?.contains(targetEl) ||
+          targetEl.closest('button, a, input, select, [role="dialog"], [data-practice-bar]'))
       ) {
         return;
       }
@@ -124,6 +130,7 @@ export function PracticeBar({ modalOpen }: PracticeBarProps) {
   }, [scrolling]);
 
   const releaseWakeLock = useCallback(async () => {
+    requestIdRef.current++;
     const sentinel = sentinelRef.current;
     sentinelRef.current = null;
     if (sentinel) {
@@ -139,6 +146,7 @@ export function PracticeBar({ modalOpen }: PracticeBarProps) {
   }, []);
 
   const requestWakeLock = useCallback(async () => {
+    if (sentinelRef.current) return;
     const nav = navigator as NavigatorWithWakeLock;
     if (!nav.wakeLock) {
       if (mountedRef.current) {
@@ -149,9 +157,15 @@ export function PracticeBar({ modalOpen }: PracticeBarProps) {
       return;
     }
 
+    const requestId = ++requestIdRef.current;
     try {
       const sentinel = await nav.wakeLock.request('screen');
-      if (!mountedRef.current || !desiredAwakeRef.current) {
+      if (
+        requestId !== requestIdRef.current ||
+        !mountedRef.current ||
+        !desiredAwakeRef.current ||
+        sentinelRef.current !== null
+      ) {
         await sentinel.release().catch(() => {});
         return;
       }
@@ -162,6 +176,9 @@ export function PracticeBar({ modalOpen }: PracticeBarProps) {
         if (sentinelRef.current === sentinel) {
           sentinelRef.current = null;
         }
+        if (document.visibilityState === 'visible') {
+          desiredAwakeRef.current = false;
+        }
         if (mountedRef.current) {
           setAwakeActive(false);
         }
@@ -170,10 +187,12 @@ export function PracticeBar({ modalOpen }: PracticeBarProps) {
       setAwakeUnavailable(false);
       setAwakeActive(true);
     } catch {
-      desiredAwakeRef.current = false;
-      if (mountedRef.current) {
-        setAwakeActive(false);
-        setAwakeUnavailable(true);
+      if (requestId === requestIdRef.current) {
+        desiredAwakeRef.current = false;
+        if (mountedRef.current) {
+          setAwakeActive(false);
+          setAwakeUnavailable(true);
+        }
       }
     }
   }, []);
@@ -197,6 +216,7 @@ export function PracticeBar({ modalOpen }: PracticeBarProps) {
     return () => {
       mountedRef.current = false;
       desiredAwakeRef.current = false;
+      requestIdRef.current++;
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       const sentinel = sentinelRef.current;
       sentinelRef.current = null;
@@ -215,7 +235,7 @@ export function PracticeBar({ modalOpen }: PracticeBarProps) {
 
   const handleToggleAwake = () => {
     if (awakeUnavailable) return;
-    if (desiredAwakeRef.current) {
+    if (awakeActive || sentinelRef.current) {
       desiredAwakeRef.current = false;
       void releaseWakeLock();
     } else {

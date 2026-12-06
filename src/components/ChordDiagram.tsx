@@ -7,7 +7,7 @@ interface ChordDiagramProps {
 
 const STRING_COUNT = 6;
 const FRET_SPACES = 5;
-const START_X = 32;
+const START_X = 38;
 const STRING_GAP = 24;
 const TOP_Y = 34;
 const FRET_GAP = 26;
@@ -23,7 +23,7 @@ export function ChordDiagram({ chordName, voicing }: ChordDiagramProps) {
 
   return (
     <svg
-      viewBox="0 0 184 184"
+      viewBox="0 0 192 184"
       className="w-44 h-44 mx-auto select-none"
       role="img"
       aria-label={`${chordName} chord fingering: ${accessibleFrets}`}
@@ -125,7 +125,6 @@ export function ChordDiagram({ chordName, voicing }: ChordDiagramProps) {
             height={16}
             rx={8}
             fill="var(--accent)"
-            opacity={0.9}
           />
         );
       })()}
@@ -158,7 +157,7 @@ export function ChordDiagram({ chordName, voicing }: ChordDiagramProps) {
                 textAnchor="middle"
                 fontSize="12"
                 fontWeight="700"
-                fill="#FFFFFF"
+                fill="var(--accent-fg)"
               >
                 {finger}
               </text>

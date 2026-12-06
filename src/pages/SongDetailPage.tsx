@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChordLine } from '../components/ChordLine';
 import { ChordSheetModal } from '../components/ChordSheetModal';
@@ -13,6 +13,7 @@ export function SongDetailPage() {
   const song = getSongBySlug(slug);
   const [selectedChord, setSelectedChord] = useState<string | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
+  const handleCloseModal = useCallback(() => setSelectedChord(null), []);
 
   useEffect(() => {
     setSelectedChord(null);
@@ -208,7 +209,7 @@ export function SongDetailPage() {
       <PracticeBar key={song.slug} modalOpen={selectedChord !== null} />
       <ChordSheetModal
         chordName={selectedChord}
-        onClose={() => setSelectedChord(null)}
+        onClose={handleCloseModal}
       />
     </>
   );
