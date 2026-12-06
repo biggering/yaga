@@ -15,10 +15,12 @@
 ## Design & Style Preferences
 - Inspired by personal notebook / "digital playground" sites that combine notes with interactive browser tools
 - Inspired by personal app-showcase sites featuring small, custom apps built for personal use
+- **Mobile-first:** Will use the site ~90% on his phone (especially while practicing guitar)
 
 ## Website Ideas & Goals
 - Build a personal website as a sandbox to experiment with agentic development (overall vision still evolving)
 - Start with a **Guitar Songbook** feature to store songs in progress with chords, lyrics, and favorite tutorial links for quick practice access
 - Leave room to grow into a collection of custom personal mini-apps over time
+- Song management for v1: chat-first (ask the agent to add/update songs in the repo); in-site editing can be explored in a later version
 - Use an agent-automated **Elephant-Goldfish Model (EGM)** workflow (no external plugin): guided design discussions → design docs saved to GitHub → automated fresh-eyes design reviews & auto-fixes (looping Caden in only for decisions that need his input) → implementation → adversarial post-implementation "mean review" & auto-fix
 - Learning style: beginner-friendly, high-level explanations of concepts and workflow steps as we go (zooming in deeper only when curious)
