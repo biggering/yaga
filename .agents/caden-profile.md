@@ -20,4 +20,4 @@
 - Build a personal website as a sandbox to experiment with agentic development (overall vision still evolving)
 - Start with a **Guitar Songbook** feature to store songs in progress with chords, lyrics, and favorite tutorial links for quick practice access
 - Leave room to grow into a collection of custom personal mini-apps over time
-- Use the **Elephant-Goldfish Model (EGM)** workflow for agentic development (spec-driven design first, reviewed with fresh eyes before coding)
+- Use an agent-automated **Elephant-Goldfish Model (EGM)** workflow (no external plugin): guided design discussions → design docs saved to GitHub → automated fresh-eyes design reviews & auto-fixes (looping Caden in only for decisions that need his input) → implementation → adversarial post-implementation "mean review" & auto-fix
