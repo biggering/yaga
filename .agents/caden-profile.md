@@ -17,6 +17,7 @@
 - Inspired by personal notebook / "digital playground" sites that combine notes with interactive browser tools
 - Inspired by personal app-showcase sites featuring small, custom apps built for personal use
 - **Mobile-first:** Will use the site ~90% on his phone (especially while practicing guitar)
+- **Chosen v1 Theme:** #1 **Paper Notebook** — warm off-white paper (`#FAF8F5`), warm ink text (`#1C1917`), terracotta chord accents (`#C2410C`), serif headings + clean sans lyrics + monospace chords
 
 ## Website Ideas & Goals
 - **Site Name / Story ("Yaga"):** Hosted at `yaga.xyz` — named after a playful term of affection coined by Caden's grandfather, jokingly meaning a young fool who loves golf, fishing, poker, and family hobbies
