@@ -1,8 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChordLine } from '../components/ChordLine';
 import { PracticeBar } from '../components/PracticeBar';
+import { SongDetailPage } from '../pages/SongDetailPage';
 import { SongbookPage } from '../pages/SongbookPage';
 
 afterEach(() => {
@@ -109,5 +110,27 @@ describe('PracticeBar', () => {
 
     unmount();
     expect(releaseMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SongDetailPage', () => {
+  it('displays all chord fingering diagrams immediately and cycles voicings in place', () => {
+    render(
+      <MemoryRouter initialEntries={['/songs/chamber-of-reflection']}>
+        <Routes>
+          <Route path="/songs/:slug" element={<SongDetailPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    for (const chord of ['Am7', 'Bm7', 'Cmaj7', 'Em', 'Em7']) {
+      expect(
+        screen.getByRole('img', { name: new RegExp(`^${chord} chord fingering`, 'i') })
+      ).toBeTruthy();
+    }
+
+    expect(screen.getByText('x 0 2 0 1 0')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Switch Am7 voicing/i }));
+    expect(screen.getByText('5 7 5 5 5 5')).toBeTruthy();
   });
 });

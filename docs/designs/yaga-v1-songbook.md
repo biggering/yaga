@@ -243,8 +243,8 @@ tutorials:
 1. **Header & Metadata:**
    - `← Songbook` link (`ROUTES.songbook`), song title, artist, read-only status badge.
    - Pill strip: `Capo` (`No Capo` / `Capo N`), `Tuning`, and `BPM` (if present).
-2. **Chords Used Strip:**
-   - Row of `min-h-[44px]` tappable chord buttons (`Am7`, `Bm7`, etc.) opening `ChordSheetModal`.
+2. **Chord Fingerings Grid:**
+   - Responsive grid (`grid-cols-2 sm:grid-cols-3`) rendering every chord's SVG fingering diagram directly at the top of the song (with in-card `Alt voicing` cycling for multi-voicing chords like `Am7` and `Bm`) so Caden can see all finger placements at a glance without tapping first. Inline `[Chord]` buttons in the song chart still open `ChordSheetModal` when scrolled down.
 3. **Practice Notes Box:**
    - If both `strumming` is undefined and `notes.length === 0`, omit the card.
    - If `strumming` is present, show it in a compact, always-visible strip.

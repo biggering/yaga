@@ -3,6 +3,7 @@ import type { ChordVoicing } from '../data/chords';
 interface ChordDiagramProps {
   chordName: string;
   voicing: ChordVoicing;
+  className?: string;
 }
 
 const STRING_COUNT = 6;
@@ -12,7 +13,11 @@ const STRING_GAP = 24;
 const TOP_Y = 34;
 const FRET_GAP = 26;
 
-export function ChordDiagram({ chordName, voicing }: ChordDiagramProps) {
+export function ChordDiagram({
+  chordName,
+  voicing,
+  className = 'w-44 h-44 mx-auto select-none',
+}: ChordDiagramProps) {
   const { frets, baseFret, fingers, barre } = voicing;
   const boardWidth = (STRING_COUNT - 1) * STRING_GAP;
   const boardHeight = FRET_SPACES * FRET_GAP;
@@ -24,7 +29,7 @@ export function ChordDiagram({ chordName, voicing }: ChordDiagramProps) {
   return (
     <svg
       viewBox="0 0 192 184"
-      className="w-44 h-44 mx-auto select-none"
+      className={className}
       role="img"
       aria-label={`${chordName} chord fingering: ${accessibleFrets}`}
     >

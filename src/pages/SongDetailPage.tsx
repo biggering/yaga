@@ -1,12 +1,60 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ChordDiagram } from '../components/ChordDiagram';
 import { ChordLine } from '../components/ChordLine';
 import { ChordSheetModal } from '../components/ChordSheetModal';
 import { PracticeBar } from '../components/PracticeBar';
 import { formatCapo, formatTuningShort, StatusBadge } from '../components/SongCard';
+import { getChordVoicings } from '../data/chords';
 import { ROUTES } from '../lib/routes';
 import { getSongBySlug } from '../lib/songs';
 import { NotFoundPage } from './NotFoundPage';
+
+function ChordFingeringCard({ chord }: { chord: string }) {
+  const [voicingIndex, setVoicingIndex] = useState(0);
+  const voicings = getChordVoicings(chord);
+  const activeVoicing = voicings[voicingIndex] ?? voicings[0];
+
+  return (
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 flex flex-col justify-between gap-2">
+      <div className="min-w-0">
+        <div className="font-mono-chord text-base font-bold text-[var(--accent)]">
+          {chord}
+        </div>
+        {activeVoicing?.label && (
+          <div className="text-xs text-[var(--muted)] truncate">{activeVoicing.label}</div>
+        )}
+      </div>
+
+      {activeVoicing ? (
+        <>
+          <ChordDiagram
+            chordName={chord}
+            voicing={activeVoicing}
+            className="w-full max-w-[136px] h-auto mx-auto select-none"
+          />
+          <div className="font-mono-chord text-xs text-center text-[var(--muted)]">
+            {activeVoicing.frets.map((f) => (f === -1 ? 'x' : String(f))).join(' ')}
+          </div>
+          {voicings.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setVoicingIndex((i) => (i + 1) % voicings.length)}
+              aria-label={`Switch ${chord} voicing (${voicingIndex + 1} of ${voicings.length})`}
+              className="w-full min-h-[44px] px-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-alt)] text-xs font-semibold text-[var(--text)] cursor-pointer hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+            >
+              Alt voicing ({voicingIndex + 1}/{voicings.length}) ↻
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="text-xs text-[var(--muted)] py-6 text-center">
+          Diagram not in library yet
+        </p>
+      )}
+    </div>
+  );
+}
 
 export function SongDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -65,21 +113,14 @@ export function SongDetailPage() {
           </div>
         </div>
 
-        {/* Chords Used Strip */}
-        <section className="space-y-2" aria-label="Chords used in this song">
+        {/* Chord Fingerings Grid */}
+        <section className="space-y-2.5" aria-label="Chord fingerings for this song">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-            Chords (tap for diagram)
+            Chord Fingerings
           </h2>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {song.chords.map((chord) => (
-              <button
-                key={chord}
-                type="button"
-                onClick={() => setSelectedChord(chord)}
-                className="font-mono-chord min-h-[44px] px-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-bg)] text-[var(--accent-text)] text-sm font-bold cursor-pointer hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-              >
-                {chord}
-              </button>
+              <ChordFingeringCard key={`${song.slug}-${chord}`} chord={chord} />
             ))}
           </div>
         </section>
