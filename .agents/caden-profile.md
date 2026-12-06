@@ -2,6 +2,7 @@
 
 - **First Name:** Caden
 - **GitHub:** `cacaden2519`
+- **Domain:** `yaga.xyz`
 
 > _Privacy reminder: Do not add Caden's last name, email address, school name, or location here._
 
@@ -18,6 +19,7 @@
 - **Mobile-first:** Will use the site ~90% on his phone (especially while practicing guitar)
 
 ## Website Ideas & Goals
+- **Site Name / Story ("Yaga"):** Hosted at `yaga.xyz` — named after a playful term of affection coined by Caden's grandfather, jokingly meaning a young fool who loves golf, fishing, poker, and family hobbies
 - Build a personal website as a sandbox to experiment with agentic development (overall vision still evolving)
 - Start with a **Guitar Songbook** feature to store songs in progress with chords, lyrics, and favorite tutorial links for quick practice access
 - Leave room to grow into a collection of custom personal mini-apps over time
