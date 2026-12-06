@@ -1,6 +1,6 @@
 # `yaga.xyz` v1 Design Document — Guitar Songbook
 
-**Status:** Goldfish-Reviewed & Hardened (Pending Caden's Final Trade-off Decisions)  
+**Status:** Approved — Ready for Implementation  
 **Owner:** Caden (`cacaden2519`)  
 **Domain:** `yaga.xyz`  
 **Repository:** `biggering/yaga`  
@@ -56,7 +56,7 @@ export const ROUTES = {
 | :--- | :--- | :--- |
 | `/` | `SongbookPage` | Default landing page in v1: search bar, status filter chips, and song cards. |
 | `/songs/:slug` | `SongDetailPage` | Practice view: metadata, tappable chord strip, practice notes, aligned chords/cues, tutorials, and sticky practice bar. If `getSongBySlug(slug)` is `undefined`, renders `<NotFoundPage />` directly. |
-| `/about` | `AboutPage` | Three Paper Notebook cards: (1) *What is Yaga?* (grandfather origin story), (2) *How This Site Works* (mobile-first chat-first guitar hub), (3) *Future Mini-Apps* (coming soon note for `/apps/*`), plus `← Back to Songbook`. *(Pending Caden's confirmation on keeping `/about` in v1 vs footer note.)* |
+| `/about` | `AboutPage` | Three Paper Notebook cards: (1) *What is Yaga?* (grandfather origin story), (2) *How This Site Works* (mobile-first chat-first guitar hub), (3) *Future Mini-Apps* (coming soon note for `/apps/*`), plus `← Back to Songbook`. |
 | `*` (unknown paths) | `NotFoundPage` | Friendly Paper Notebook 404 page with a single tap back to `ROUTES.songbook`. |
 
 Each route updates `document.title` on mount (e.g., `yaga.xyz — Guitar Songbook`, `<Title> — yaga.xyz`, `About — yaga.xyz`).
@@ -132,7 +132,7 @@ Implemented via CSS custom properties on `:root` (light default) and `html.dark`
 ### Mobile-First Ergonomics (`360px+` Viewport)
 - `index.html` includes `<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />` so `env(safe-area-inset-bottom)` works on iOS Safari.
 - Single-column reading layout (`max-w-2xl mx-auto px-4`).
-- Primary UI controls (nav buttons, search clear button, filter chips, Chords Used strip, PracticeBar controls, tutorial cards) maintain `min-h-[44px]` touch targets. *(Inline chord buttons inside lyrics use compact `min-h-[28px] px-1.5` sizing to keep lyrics readable—confirming with Caden.)*
+- Primary UI controls (nav buttons, search clear button, filter chips, Chords Used strip, PracticeBar controls, tutorial cards) maintain `min-h-[44px]` touch targets. (Inline chord buttons inside lyrics use compact `min-h-[28px] px-1.5` sizing to keep lyrics readable on phones.)
 - Visible `focus-visible:outline-2 focus-visible:outline-[var(--accent)]` focus rings on all interactive elements.
 - `SongDetailPage` includes bottom clearance (`pb-32`) above the sticky `PracticeBar` so the last tutorial card and song lines are never obscured.
 
@@ -248,7 +248,7 @@ tutorials:
 3. **Practice Notes Box:**
    - If both `strumming` is undefined and `notes.length === 0`, omit the card.
    - If `strumming` is present, show it in a compact, always-visible strip.
-   - If `notes.length > 0`, render a collapsible `Notes (N)` toggle (`min-h-[44px]`, `aria-expanded`, `aria-controls`). *(Default collapsed vs expanded pending Caden's decision.)*
+   - If `notes.length > 0`, render a collapsible `Notes (N)` toggle (`min-h-[44px]`, `aria-expanded`, `aria-controls`), defaulting to **collapsed** (`aria-expanded="false"`) on initial load so chords start higher on mobile screens.
 4. **Chord & Lyric / Cue Sheet (`ChordLine.tsx`):**
    - Renders `## Section` headers, italic `> ` cues, and aligned chord/text lines.
    - **360px Word-Boundary Wrapping:** Splits `segment.text` after its first word (`firstToken` paired with `chord`) and wraps each word in an `inline-flex flex-nowrap items-end` container inside an `inline-flex flex-wrap items-end` line so words never split mid-word across line wraps. Preserves spacing via `whitespace-pre` on bar-chart lines, adds `mr-2` horizontal breathing room when adjacent chords have empty text (`[Am7][Bm7]`), and renders `\u00A0` in the bottom row when a trailing chord has empty text so vertical baselines stay level.
@@ -293,7 +293,7 @@ tutorials:
 ### 6.4 Sticky Bottom Practice Bar (`src/components/PracticeBar.tsx`)
 Keyed by `song.slug` (`<PracticeBar key={song.slug} ... />`) so state resets when switching songs; fixed bottom bar with `padding-bottom: env(safe-area-inset-bottom)` and `data-practice-bar="true"`:
 - **Auto-Scroll:**
-  - `Play / Pause` toggle (`min-h-[44px]`, `aria-pressed`) + compact speed control (`1x`–`5x` mapped to `12, 22, 34, 48, 64` px/sec; default `2x`). *(Exact speed control UI—single tap-to-cycle pill vs `- / 2x / +` stepper—pending Caden's decision so it fits cleanly at `360px`.)*
+  - `Play / Pause` toggle (`min-h-[44px]`, `aria-pressed`) + compact `-` / `[2x]` / `+` speed stepper (`min-h-[44px] min-w-[44px]` buttons; levels `1x`–`5x` mapped to `12, 22, 34, 48, 64` px/sec; default `2x`) that fits cleanly on a single row at `360px`.
   - `requestAnimationFrame` with delta clamping (`<= 100ms`), fractional pixel accumulator reset to `0` on pause/resume, and `window.scrollBy({ top: step, behavior: 'auto' })`.
   - Pauses automatically on: (1) reaching bottom (`Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2`), (2) opening `ChordSheetModal` (stays paused on close), or (3) manual `wheel`/`touchstart` (`{ passive: true }`) **ignoring** touches on interactive controls (`target.closest('button, a, input, select, [role="dialog"], [data-practice-bar]')`). No-op if `Play` is tapped when already at bottom.
 - **Keep Screen Awake (`Screen Awake` toggle, `min-h-[44px]`, `aria-pressed`):**
