@@ -6,13 +6,17 @@
 > _Privacy reminder: Do not add Caden's last name, email address, school name, or location here._
 
 ## Interests
-_Nothing added yet — will grow as we chat!_
+- Learning the guitar
+- Exploring agentic development and building personal web apps
 
 ## Classes & Projects
-_Nothing added yet — will grow as we chat!_
+- **Guitar Songbook** *(planned first project)* — a personal song library for tracking songs being learned with chords, lyrics, and tutorial links
 
 ## Design & Style Preferences
-_Nothing added yet — will grow as we chat!_
+- Inspired by personal notebook / "digital playground" sites that combine notes with interactive browser tools
+- Inspired by personal app-showcase sites featuring small, custom apps built for personal use
 
 ## Website Ideas & Goals
-_Nothing added yet — will grow as we chat!_
+- Build a personal website as a sandbox to experiment with agentic development (overall vision still evolving)
+- Start with a **Guitar Songbook** feature to store songs in progress with chords, lyrics, and favorite tutorial links for quick practice access
+- Leave room to grow into a collection of custom personal mini-apps over time
